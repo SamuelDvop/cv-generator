@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Hoja de Vida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<style>
+:root {
+  --bg-body: #e8eef5; --bg-form: #fff; --bg-form-input: #f8fafd;
+  --text-primary: #1a2332; --text-secondary: #2c3e5a; --text-muted: #5b6e8a;
+  --border-color: #d0d9e6; --border-focus: #2563eb; --accent: #2563eb;
+  --accent-hover: #1d4ed8; --section-border: #2563eb; --shadow: rgba(0,0,0,0.1);
+  --array-bg: #f1f5fb; --tag-bg: rgba(37,99,235,0.2); --tag-border: rgba(37,99,235,0.3);
+  --badge-bg: #eef2f7; --badge-color: #2c3e5a; --heading-color: #0f1829;
+  --queue-color: #6b7fa0;
+}
+.form-panel.dark {
+  --bg-body: #0f1829; --bg-form: #151f33; --bg-form-input: #1a2640;
+  --text-primary: #e2e8f0; --text-secondary: #c8d0dd; --text-muted: #8899b3;
+  --border-color: #2a3a55; --border-focus: #60a5fa; --accent: #3b82f6;
+  --accent-hover: #60a5fa; --section-border: #3b82f6; --shadow: rgba(0,0,0,0.4);
+  --array-bg: #1a2640; --tag-bg: rgba(59,130,246,0.15); --tag-border: rgba(59,130,246,0.25);
+  --badge-bg: #1e2d4a; --badge-color: #c8d0dd; --heading-color: #e2e8f0;
+  --queue-color: #8899b3;
+}
+[data-palette="blue"]   { --p-primary: #2563eb; --p-dark: #1e40af; --p-light: #dbeafe; }
+[data-palette="green"]  { --p-primary: #059669; --p-dark: #065f46; --p-light: #d1fae5; }
+[data-palette="burgundy"] { --p-primary: #b91c1c; --p-dark: #7f1d1d; --p-light: #fce7f3; }
+[data-palette="slate"]  { --p-primary: #475569; --p-dark: #1e293b; --p-light: #e2e8f0; }
+[data-palette="gold"]   { --p-primary: #b45309; --p-dark: #78350f; --p-light: #fef3c7; }
+[data-palette="indigo"] { --p-primary: #4f46e5; --p-dark: #312e81; --p-light: #e0e7ff; }
+[data-palette="violet"] { --p-primary: #7c3aed; --p-dark: #4c1d95; --p-light: #ede9fe; }
+[data-palette="purple"] { --p-primary: #9333ea; --p-dark: #581c87; --p-light: #f3e8ff; }
+[data-palette="pink"]   { --p-primary: #db2777; --p-dark: #831843; --p-light: #fce7f3; }
+[data-palette="rose"]   { --p-primary: #e11d48; --p-dark: #881337; --p-light: #ffe4e6; }
+[data-palette="orange"] { --p-primary: #ea580c; --p-dark: #9a3412; --p-light: #ffedd5; }
+[data-palette="amber"]  { --p-primary: #d97706; --p-dark: #78350f; --p-light: #fef3c7; }
+[data-palette="teal"]   { --p-primary: #0d9488; --p-dark: #115e59; --p-light: #ccfbf1; }
+[data-palette="cyan"]   { --p-primary: #06b6d4; --p-dark: #155e75; --p-light: #cffafe; }
+[data-palette="emerald"] { --p-primary: #10b981; --p-dark: #065f46; --p-light: #d1fae5; }
+[data-palette="lime"]   { --p-primary: #65a30d; --p-dark: #3f6212; --p-light: #ecfccb; }
+[data-palette="red"]    { --p-primary: #dc2626; --p-dark: #991b1b; --p-light: #fee2e2; }
+[data-palette="fuchsia"] { --p-primary: #d946ef; --p-dark: #86198f; --p-light: #fae8ff; }
+[data-palette="sky"]    { --p-primary: #0284c7; --p-dark: #0c4a6e; --p-light: #e0f2fe; }
+[data-palette="stone"]  { --p-primary: #78716c; --p-dark: #44403c; --p-light: #e7e5e4; }
+
+/* --- ASIDE VARIANTS --- */
+[data-aside="solid"] .cv-left { background: var(--p-dark, #0f1829); }
+[data-aside="gradient"] .cv-left { background: linear-gradient(135deg, var(--p-dark, #0f1829), var(--p-primary, #2563eb)); }
+[data-aside="gradient-h"] .cv-left { background: linear-gradient(90deg, var(--p-dark, #0f1829), var(--p-primary, #2563eb)); }
+[data-aside="gradient-radial"] .cv-left { background: radial-gradient(ellipse at top, var(--p-primary, #2563eb), var(--p-dark, #0f1829)); }
+[data-aside="accent-strip"] .cv-left { background: var(--p-dark, #0f1829); }
+[data-aside="accent-strip"] .cv-left::before { content:''; display:block; height:6px; background:var(--p-primary, #2563eb); margin:-24px -16px 16px; }
+[data-aside="card"] .cv-left { background: var(--p-dark, #0f1829); border-radius: 12px; margin: 12px; padding: 20px 14px; }
+[data-aside="card"] .cv-left .avatar { width: 90px; height: 90px; }
+[data-aside="bordered"] .cv-left { background: var(--p-dark, #0f1829); border-left: 4px solid var(--p-primary, #2563eb); }
+
+.cv-page.t-modern { font-family: 'Space Grotesk', sans-serif; }
+.cv-page.t-modern .cv-left .header-bar { height: 40px; background: var(--p-primary, #2563eb); margin: 0 -18px 16px; }
+.cv-page.t-modern .cv-right .section-title { border-bottom: 3px solid var(--p-primary, #2563eb); display: inline-block; padding-right: 20px; }
+.cv-page.t-minimalist .cv-left { background: #f8fafc; color: #1a2332; }
+.cv-page.t-minimalist .cv-left h2 { color: var(--p-primary, #2563eb); border-bottom-color: var(--p-primary, #2563eb); }
+.cv-page.t-minimalist .cv-left .contact-item { color: #475569; }
+.cv-page.t-minimalist .cv-left .contact-item strong { color: #0f172a; }
+.cv-page.t-minimalist .cv-left .skill-tag { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+.cv-page.t-minimalist .cv-left .lang-item .level { background: var(--p-primary, #2563eb); }
+.cv-page.t-minimalist .cv-right { background: #fff; }
+.cv-page.t-minimalist .cv-right h3 { color: var(--p-primary, #2563eb); border-bottom: 1px solid #e2e8f0; }
+.cv-page.t-minimalist .avatar { background: var(--p-primary, #2563eb) !important; }
+.cv-page.t-minimalist .spell-err { background: #fef2f2; color: #991b1b; }
+.cv-page.t-creative .cv-left { background: linear-gradient(135deg, var(--p-dark, #0f1829), var(--p-primary, #2563eb)); }
+.cv-page.t-creative .cv-left h2 { border-bottom-color: rgba(255,255,255,0.3); }
+.cv-page.t-creative .cv-left .skill-tag { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+.cv-page.t-creative .cv-right .section-title { background: linear-gradient(135deg, var(--p-primary, #2563eb), var(--p-dark, #0f1829)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; border: none; }
+.cv-page.t-creative .cv-right .job-title { color: var(--p-primary, #2563eb); }
+.cv-page.t-creative .avatar { background: rgba(255,255,255,0.2) !important; border: 3px solid rgba(255,255,255,0.4); }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(--text-primary); min-height: 100vh; display: flex; }
+.form-panel {
+  width: 420px; min-width: 420px; background: var(--bg-form); border-right: 1px solid var(--border-color);
+  overflow-y: auto; padding: 16px 18px; height: 100vh; position: sticky; top: 0;
+  transition: background 0.3s, color 0.3s;
+}
+.form-panel .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.form-panel .top-bar h1 { font-size: 17px; font-weight: 700; color: var(--heading-color); }
+.form-panel .top-bar .save-indicator { font-size: 10px; color: var(--text-muted); transition: 0.3s; white-space: nowrap; }
+.form-panel .top-bar .save-indicator.saved { color: #059669; }
+.form-panel .top-bar .save-indicator.saving { color: var(--accent); }
+.form-panel p.sub { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+
+/* -- Version tabs -- */
+.version-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+.version-tabs .vt { flex: 1; padding: 5px; text-align: center; font-size: 11px; font-weight: 600; border-radius: 5px; border: 1.5px solid var(--border-color); background: var(--bg-form-input); color: var(--text-secondary); cursor: pointer; transition: 0.2s; font-family: Inter, sans-serif; position: relative; }
+.version-tabs .vt.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.version-tabs .vt .badge { font-size: 9px; opacity: 0.7; margin-left: 2px; }
+.version-tabs .vt .vt-del { position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%; background: #ef4444; color: #fff; font-size: 8px; line-height: 14px; text-align: center; display: none; cursor: pointer; }
+.version-tabs .vt:hover .vt-del { display: block; }
+.version-tabs .vt-add { padding: 5px 8px; font-size: 14px; border-radius: 5px; border: 1.5px dashed var(--border-color); background: transparent; color: var(--text-muted); cursor: pointer; }
+
+.form-toolbar { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+.form-toolbar select, .form-toolbar button { font-size: 10px; padding: 4px 8px; border-radius: 4px; border: 1.5px solid var(--border-color); background: var(--bg-form-input); color: var(--text-secondary); cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 500; transition: 0.2s; }
+.form-toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+.form-group { margin-bottom: 8px; }
+.form-group label { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 600; color: var(--text-secondary); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+.form-group label .hint { font-weight: 400; text-transform: none; font-size: 9px; color: var(--text-muted); }
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; padding: 6px 8px; font-size: 12px; font-family: 'Inter', sans-serif;
+  border: 1.5px solid var(--border-color); border-radius: 4px; outline: none; transition: 0.2s; background: var(--bg-form-input); color: var(--text-primary);
+}
+.form-group input:focus, .form-group textarea:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--border-focus) 15%, transparent); }
+.form-group textarea { resize: vertical; min-height: 38px; }
+.form-row { display: flex; gap: 6px; }
+.form-row .form-group { flex: 1; }
+.form-section { font-size: 12px; font-weight: 700; color: var(--heading-color); margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 2px solid var(--section-border); }
+.array-item { background: var(--array-bg); border-radius: 4px; padding: 6px 6px 6px 26px; margin-bottom: 5px; position: relative; transition: opacity 0.2s, background 0.3s; min-height: 32px; }
+.array-item .remove-btn { position: absolute; top: 3px; right: 3px; background: #ef4444; color: #fff; border: none; border-radius: 3px; width: 16px; height: 16px; font-size: 9px; cursor: pointer; line-height: 16px; text-align: center; z-index: 2; }
+.array-item .drag-handle { position: absolute; top: 0; left: 0; bottom: 0; display: flex; align-items: center; justify-content: center; width: 22px; color: var(--text-muted); cursor: grab; font-size: 13px; z-index: 2; user-select: none; background: rgba(0,0,0,0.04); border-radius: 4px 0 0 4px; }
+.array-item .drag-handle:active { cursor: grabbing; }
+.array-item .drag-handle:hover { background: rgba(0,0,0,0.08); color: var(--accent); }
+.array-item .form-group { margin-bottom: 3px; }
+.add-btn { background: var(--array-bg); border: 1.5px dashed var(--border-color); color: var(--text-secondary); padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: 'Inter', sans-serif; }
+.add-btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary {
+  width: 100%; padding: 9px; background: var(--accent); color: #fff; border: none; border-radius: 5px;
+  font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; font-family: 'Inter', sans-serif; margin: 10px 0 4px;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-outline {
+  width: 100%; padding: 7px; background: transparent; color: var(--accent); border: 2px solid var(--accent); border-radius: 5px;
+  font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: 'Inter', sans-serif; margin-bottom: 3px;
+}
+.btn-outline:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.btn-row { display: flex; gap: 4px; }
+.btn-row button { flex: 1; }
+.photo-upload { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.photo-upload input[type="file"] { display: none; }
+.photo-upload .photo-btn { background: var(--array-bg); border: 1.5px dashed var(--border-color); padding: 5px 10px; border-radius: 4px; font-size: 10px; cursor: pointer; color: var(--text-secondary); transition: 0.2s; font-family: Inter, sans-serif; }
+.photo-upload .photo-btn:hover { border-color: var(--accent); color: var(--accent); }
+.photo-upload .photo-preview { width: 36px; height: 36px; border-radius: 50%; background: var(--array-bg); overflow: hidden; flex-shrink: 0; border: 2px solid var(--border-color); }
+.photo-upload .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.suggest-btn { font-size: 9px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; font-family: 'Inter', sans-serif; transition: 0.2s; }
+.suggest-btn:hover { background: var(--accent); color: #fff; }
+
+/* --- PREVIEW --- */
+.preview-panel { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 20px; overflow-y: auto; height: 100vh; background: var(--bg-body); transition: background 0.3s; }
+.cv-page {
+  width: 210mm; min-height: 297mm; background: #fff; box-shadow: 0 4px 24px var(--shadow);
+  display: grid; grid-template-columns: 34% 66%; overflow: hidden; font-size: 9pt; line-height: 1.45;
+  font-family: 'Inter', sans-serif; position: relative;
+}
+.cv-left { background: var(--p-dark, #0f1829); color: #dce3ef; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
+.cv-left .avatar {
+  width: 100px; height: 100px; border-radius: 50%; background: var(--p-primary, #2563eb); margin: 0 auto 4px;
+  display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; color: #fff;
+  overflow: hidden; background-size: cover; background-position: center;
+}
+.cv-left .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv-left h2 { font-size: 9pt; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; border-bottom: 2px solid var(--p-primary, #2563eb); padding-bottom: 2px; }
+.cv-left .contact-item { font-size: 7.5pt; margin-bottom: 2px; color: #b8c7dd; display: flex; align-items: center; gap: 4px; }
+.cv-left .contact-item strong { color: #fff; }
+.cv-left .skill-tag { display: inline-block; background: var(--tag-bg); color: #dce3ef; padding: 2px 6px; border-radius: 3px; font-size: 6.5pt; margin: 1px 1px; border: 1px solid var(--tag-border); }
+.cv-left .lang-item { display: flex; justify-content: space-between; align-items: center; font-size: 7.5pt; margin-bottom: 2px; }
+.cv-left .lang-item .level { background: var(--p-primary, #2563eb); color: #fff; padding: 1px 5px; border-radius: 3px; font-size: 6pt; font-weight: 600; }
+.cv-right { padding: 24px 20px; display: flex; flex-direction: column; gap: 10px; }
+.cv-right .name { font-size: 20pt; font-weight: 800; color: var(--p-dark, #0f1829); line-height: 1.1; word-spacing: 2px; }
+.cv-right .title { font-size: 10pt; font-weight: 600; color: var(--p-primary, #2563eb); margin-bottom: 4px; }
+.cv-right .exp-badge { display: inline-block; background: var(--badge-bg); color: var(--badge-color); font-size: 7.5pt; font-weight: 600; padding: 2px 7px; border-radius: 3px; }
+.cv-right h3 { font-size: 9pt; font-weight: 700; color: var(--p-dark, #0f1829); text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 2px solid var(--p-primary, #2563eb); padding-bottom: 2px; margin-bottom: 4px; }
+.cv-right .profile-text { font-size: 8pt; color: var(--text-secondary); line-height: 1.5; }
+.cv-right .job { margin-bottom: 5px; }
+.cv-right .job-header { display: flex; justify-content: space-between; align-items: baseline; }
+.cv-right .job-title { font-weight: 700; font-size: 8.5pt; color: var(--p-dark, #0f1829); }
+.cv-right .job-date { font-size: 7pt; color: var(--queue-color); font-weight: 500; }
+.cv-right .job-company { font-size: 7.5pt; color: var(--p-primary, #2563eb); font-weight: 600; margin-bottom: 1px; }
+.cv-right .job ul { padding-left: 13px; margin-top: 1px; }
+.cv-right .job li { font-size: 7.5pt; color: var(--text-secondary); margin-bottom: 1px; }
+.cv-right .edu-item { font-size: 8pt; margin-bottom: 3px; }
+.cv-right .edu-item strong { color: var(--p-dark, #0f1829); }
+.cv-right .edu-item .meta { color: var(--queue-color); font-size: 7pt; }
+.cv-right .extra-line { font-size: 8pt; color: var(--text-secondary); font-style: italic; }
+.spell-err { background: #fef2f2; color: #991b1b; border-bottom: 2px wavy #ef4444; }
+.long-sentence { background: #fffbeb; border-bottom: 2px wavy #f59e0b; }
+.cv-exporting .spell-err, .cv-exporting .long-sentence { background: transparent !important; color: inherit !important; border-bottom: none !important; }
+.cv-page.cv-dark.cv-exporting .spell-err, .cv-page.cv-dark.cv-exporting .long-sentence { background: transparent !important; color: inherit !important; border-bottom: none !important; }
+
+/* --- CV DARK MODE --- */
+.cv-page.cv-dark { background: #0f172a; color: #e2e8f0; }
+.cv-page.cv-dark .cv-right { background: #0f172a; }
+.cv-page.cv-dark .cv-right .name { color: #f1f5f9; }
+.cv-page.cv-dark .cv-right .title { color: var(--p-primary, #60a5fa); }
+.cv-page.cv-dark .cv-right h3 { color: #e2e8f0; border-bottom-color: var(--p-primary, #3b82f6); }
+.cv-page.cv-dark .cv-right .profile-text { color: #c8d0dd; }
+.cv-page.cv-dark .cv-right .job-title { color: #e2e8f0; }
+.cv-page.cv-dark .cv-right .job-date { color: #8899b3; }
+.cv-page.cv-dark .cv-right .job-company { color: var(--p-primary, #60a5fa); }
+.cv-page.cv-dark .cv-right .job li { color: #c8d0dd; }
+.cv-page.cv-dark .cv-right .edu-item strong { color: #e2e8f0; }
+.cv-page.cv-dark .cv-right .edu-item .meta { color: #8899b3; }
+.cv-page.cv-dark .cv-right .extra-line { color: #c8d0dd; }
+.cv-page.cv-dark .cv-right .exp-badge { background: #1e293b; color: #c8d0dd; }
+.cv-page.cv-dark .cv-left { background: #020617; }
+.cv-page.cv-dark .cv-left .contact-item { color: #8899b3; }
+.cv-page.cv-dark .cv-left .contact-item strong { color: #e2e8f0; }
+.cv-page.cv-dark .cv-left h2 { color: #e2e8f0; }
+.cv-page.cv-dark .cv-left .skill-tag { background: rgba(59,130,246,0.15); color: #c8d0dd; border-color: rgba(59,130,246,0.25); }
+.cv-page.cv-dark .cv-left .lang-item .level { background: var(--p-primary, #3b82f6); }
+.cv-page.cv-dark .cv-right .section-title { -webkit-text-fill-color: #e2e8f0; }
+.cv-page.cv-dark .spell-err { background: #450a0a; color: #fca5a5; }
+.cv-page.cv-dark .long-sentence { background: #451a03; color: #fcd34d; }
+.cv-page.cv-dark .no-exp-badge { background: #1e293b; color: #8899b3; }
+.cv-page.cv-dark .avatar { border: 2px solid rgba(255,255,255,0.15); }
+
+@media print {
+  .cv-page.cv-dark { background: #fff !important; color: #1a2332 !important; }
+  .cv-page.cv-dark .cv-right { background: #fff !important; }
+  .cv-page.cv-dark .cv-right .name { color: #0f172a !important; }
+  .cv-page.cv-dark .cv-right .profile-text { color: #2c3e5a !important; }
+  .cv-page.cv-dark .cv-right .job li { color: #2c3e5a !important; }
+  .cv-page.cv-dark .cv-left { background: var(--p-dark, #0f1829) !important; }
+  .cv-page.cv-dark .cv-left .contact-item { color: #b8c7dd !important; }
+  .cv-page.cv-dark .cv-right h3 { color: #0f1829 !important; }
+  .cv-page.cv-dark .cv-right .job-title { color: #0f1829 !important; }
+}
+
+/* --- ATS Panel --- */
+.ats-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 1000; justify-content: center; align-items: center; }
+.ats-overlay.show { display: flex; }
+.ats-modal { background: var(--bg-form); border-radius: 12px; padding: 24px; width: 520px; max-width: 90vw; max-height: 80vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,0.2); }
+.ats-modal h2 { font-size: 16px; color: var(--heading-color); margin-bottom: 4px; }
+.ats-modal .ats-score { font-size: 40px; font-weight: 800; color: var(--accent); margin: 8px 0; }
+.ats-modal .ats-score small { font-size: 14px; font-weight: 400; color: var(--text-muted); }
+.ats-cat { margin-bottom: 10px; }
+.ats-cat h3 { font-size: 11px; font-weight: 700; color: var(--heading-color); margin-bottom: 3px; }
+.ats-cat .kw { display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 3px; margin: 1px; }
+.ats-cat .kw.found { background: #dcfce7; color: #166534; }
+.ats-cat .kw.missing { background: #fef2f2; color: #991b1b; }
+.ats-close { margin-top: 12px; padding: 6px 16px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-family: Inter, sans-serif; font-size: 12px; }
+
+@media print {
+  body { background: #fff; }
+  .form-panel { display: none; }
+  .preview-panel { padding: 0; height: auto; overflow: visible; background: #fff; }
+  .cv-page { box-shadow: none; }
+  .btn-primary, .btn-outline, .add-btn, .photo-upload, .suggest-btn, .form-toolbar, .version-tabs, .ats-overlay { display: none; }
+}
+.sortable-ghost { opacity: 0.4; }
+.sortable-chosen { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+/* --- FULLSCREEN MODE --- */
+body.fullscreen .form-panel { display: none; }
+body.fullscreen .preview-panel { height: 100vh; padding: 12px; justify-content: center; align-items: center; }
+body.fullscreen .preview-panel .cv-page { max-height: 97vh; width: auto; aspect-ratio: 210/297; }
+.fullscreen-bar { display: none; position: fixed; top: 0; right: 0; z-index: 999; padding: 8px 12px; gap: 6px; }
+.fullscreen-bar button { background: rgba(0,0,0,0.6); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: Inter, sans-serif; backdrop-filter: blur(4px); }
+body.fullscreen .fullscreen-bar { display: flex; }
+
+/* --- SIN EXPERIENCIA MODE --- */
+.sin-exp .job-section, .sin-exp #jobs-container { display: none; }
+.sin-exp .no-exp-badge { display: inline-block; }
+.no-exp-badge { display: none; }
+
+/* --- RESPONSIVE --- */
+@media (max-width: 900px) {
+  body { flex-direction: column; }
+  .form-panel { width: 100%; min-width: 0; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border-color); max-height: 50vh; }
+  .preview-panel { height: auto; min-height: 50vh; padding: 12px; }
+  .cv-page { width: 100%; min-height: auto; transform-origin: top center; }
+  .preview-panel.print-mode .cv-page { width: 210mm; min-height: 297mm; }
+}
+@media (max-width: 600px) {
+  .form-panel { max-height: 45vh; padding: 12px; }
+  .preview-panel { padding: 8px; }
+  .cv-page { font-size: 7pt; }
+  .cv-left .avatar { width: 70px; height: 70px; font-size: 24px; }
+  .cv-right .name { font-size: 16pt; }
+  .cv-right { padding: 16px 12px; }
+  .cv-left { padding: 16px 10px; }
+  .form-row { flex-direction: column; gap: 0; }
+  .form-panel .top-bar h1 { font-size: 14px; }
+  .form-panel .top-bar button { font-size: 18px !important; padding: 4px !important; }
+  .form-group input, .form-group textarea, .form-group select { font-size: 14px; padding: 8px 10px; }
+  .form-group label { font-size: 11px; }
+  .add-btn { padding: 8px 12px; font-size: 12px; }
+  .btn-primary { padding: 12px; font-size: 14px; }
+  .btn-outline { padding: 10px; font-size: 13px; }
+  .array-item .remove-btn { width: 22px; height: 22px; font-size: 12px; line-height: 22px; top: 4px; right: 4px; }
+  .array-item .drag-handle { width: 28px; font-size: 16px; }
+  .array-item { padding: 8px 8px 8px 32px; }
+  .form-toolbar select, .form-toolbar button { font-size: 12px; padding: 6px 10px; }
+  .version-tabs .vt { font-size: 12px; padding: 7px 5px; }
+  .version-tabs .vt-add { font-size: 16px; padding: 7px 10px; }
+  .photo-upload .photo-btn { font-size: 12px; padding: 7px 12px; }
+  .photo-upload .photo-preview { width: 44px; height: 44px; }
+  .suggest-btn { font-size: 11px; padding: 3px 8px; }
+}
+@media (max-width: 400px) {
+  .form-panel { max-height: 40vh; padding: 8px; }
+  .preview-panel { padding: 4px; }
+  .form-row { flex-direction: column; gap: 0; }
+  .version-tabs { gap: 2px; }
+  .version-tabs .vt { font-size: 10px; padding: 5px 3px; }
+  .form-toolbar { gap: 2px; }
+  .form-toolbar select, .form-toolbar button { font-size: 10px; padding: 4px 6px; }
+}
+
+/* Touch devices: bigger hit targets */
+@media (hover: none) and (pointer: coarse) {
+  .array-item .remove-btn { width: 24px; height: 24px; font-size: 13px; line-height: 24px; }
+  .array-item .drag-handle { width: 32px; font-size: 18px; }
+  .array-item { padding-left: 36px; }
+  .form-group input, .form-group textarea, .form-group select { font-size: 16px; padding: 10px 12px; }
+  .form-group label { font-size: 12px; }
+  .add-btn { padding: 10px 14px; }
+  .btn-primary { padding: 14px; }
+  .btn-outline { padding: 12px; }
+  .version-tabs .vt { font-size: 12px; padding: 8px 6px; }
+  .form-toolbar button, .form-toolbar select { font-size: 12px; padding: 8px 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="form-panel" id="formPanel">
+  <div class="top-bar">
+    <h1>Generador de CV</h1>
+    <span class="save-indicator" id="saveIndicator">💾</span>
+    <div style="display:flex;gap:6px">
+      <button id="atsBtn" onclick="abrirATS()" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--text-secondary)" title="Análisis ATS">📊</button>
+      <button onclick="abrirEntrevista()" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--text-secondary)" title="Modo entrevista">🎤</button>
+      <button id="darkCvBtn" onclick="toggleDarkCV()" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--text-secondary)" title="CV modo oscuro">🌓</button>
+      <button onclick="toggleFullscreen()" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--text-secondary)" title="Pantalla completa">⛶</button>
+      <button onclick="compartirURL()" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--text-secondary)" title="Compartir enlace">🔗</button>
+      <button onclick="toggleDark()" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--text-secondary)" title="Modo oscuro editor">🌙</button>
+    </div>
+  </div>
+  <p class="sub">Formato A4 · Múltiples versiones · Edita en vivo</p>
+
+  <!-- VERSION TABS -->
+  <div class="version-tabs" id="versionTabs"></div>
+
+  <div class="form-toolbar">
+    <select id="templateSelect" onchange="cambiarTemplate()">
+      <option value="t-classic">Clásico</option><option value="t-modern">Moderno</option>
+      <option value="t-minimalist">Minimalista</option><option value="t-creative">Creativo</option>
+    </select>
+    <select id="paletteSelect" onchange="cambiarPalette()">
+      <option value="blue">Azul</option><option value="green">Verde</option>
+      <option value="burgundy">Burdeos</option><option value="slate">Gris</option><option value="gold">Dorado</option>
+      <option value="indigo">Índigo</option><option value="violet">Violeta</option>
+      <option value="purple">Púrpura</option><option value="pink">Rosa</option>
+      <option value="rose">Rosado</option><option value="orange">Naranja</option>
+      <option value="amber">Ámbar</option><option value="teal">Teal</option>
+      <option value="cyan">Cian</option><option value="emerald">Esmeralda</option>
+      <option value="lime">Lima</option><option value="red">Rojo</option>
+      <option value="fuchsia">Fucsia</option><option value="sky">Cielo</option>
+      <option value="stone">Piedra</option>
+    </select>
+    <select id="asideSelect" onchange="cambiarAside()">
+      <option value="solid">Sólido</option><option value="gradient">Gradiente</option>
+      <option value="gradient-h">Gradiente H</option><option value="gradient-radial">Radial</option>
+      <option value="accent-strip">Franja</option><option value="card">Tarjeta</option><option value="bordered">Borde</option>
+    </select>
+    <button onclick="guardarJSON()" title="Guardar">💾</button>
+    <button onclick="document.getElementById('importJSON').click()" title="Importar">📂</button>
+    <input type="file" id="importJSON" accept=".json" style="display:none" onchange="importarJSON(event)">
+  </div>
+
+  <div class="form-section">Foto</div>
+  <div class="photo-upload">
+    <div class="photo-preview" id="photoPreview"><span style="font-size:16px;display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted)">📷</span></div>
+    <label class="photo-btn">Subir<input type="file" accept="image/*" onchange="subirFoto(event)"></label>
+    <button class="photo-btn" onclick="quitarFoto()">Quitar</button>
+  </div>
+
+  <div class="form-section">Información Personal</div>
+  <div class="form-row">
+    <div class="form-group"><label>Nombres</label><input id="f_nombre" value="Nombre" oninput="onCambio()"></div>
+    <div class="form-group"><label>Apellidos</label><input id="f_apellido" value="Apellido" oninput="onCambio()"></div>
+  </div>
+  <div class="form-group"><label>Título</label><input id="f_titulo" value="Profesional en Desarrollo de Software" oninput="onCambio()"></div>
+  <div class="form-row">
+    <div class="form-group"><label>Experiencia</label><input id="f_exp" value="0" oninput="onCambio()"></div>
+    <div class="form-group"><label>Ciudad, País</label><input id="f_ciudad" value="Ciudad, Pais" oninput="onCambio()"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Teléfono</label><input id="f_telefono" value="+00 000 000 0000" oninput="onCambio()"></div>
+    <div class="form-group"><label>Email</label><input id="f_email" value="email@ejemplo.com" oninput="onCambio()"></div>
+  </div>
+
+  <div class="form-section">Perfil Profesional</div>
+  <div class="form-group"><label>Perfil <span class="hint">(rojo=tilde faltante, amarillo=oración >20 palabras)</span></label><textarea id="f_perfil" rows="2" oninput="onCambio()">Profesional con formacion en analisis, diseno y desarrollo de software. Experiencia en programacion orientada a objetos, maquetacion web y gestion de bases de datos. Apasionado por crear soluciones tecnologicas eficientes y con gran capacidad de trabajo en equipo.</textarea></div>
+
+  <div class="form-section">Idiomas</div>
+  <div id="idiomas-container"></div>
+  <button class="add-btn" onclick="addIdioma()">+ Agregar idioma</button>
+
+  <div class="form-section">Aptitudes</div>
+  <div id="aptitudes-container"></div>
+  <button class="add-btn" onclick="addAptitud()">+ Agregar aptitud</button>
+
+  <div style="display:flex;align-items:center;gap:6px;margin:10px 0 4px">
+    <input type="checkbox" id="sinExpCheck" onchange="toggleSinExp()" style="width:auto;accent-color:var(--accent)">
+    <label for="sinExpCheck" style="font-size:10px;font-weight:600;color:var(--text-secondary);text-transform:none;letter-spacing:0;cursor:pointer">Modo "sin experiencia" (oculta empleos, potencia perfil)</label>
+  </div>
+  <div class="form-section">Historial Laboral</div>
+  <div id="jobs-container"></div>
+  <button class="add-btn" onclick="addJob()">+ Agregar empleo</button>
+
+  <div class="form-section">Formación</div>
+  <div id="edu-container"></div>
+  <button class="add-btn" onclick="addEdu()">+ Agregar formación</button>
+
+  <div class="form-section">Información Adicional</div>
+  <div class="form-group"><textarea id="f_extra" rows="2" oninput="onCambio()">Proyecto formativo destacado en el area de desarrollo de software.</textarea></div>
+
+  <div class="form-section">Referencias</div>
+  <div id="refs-container"></div>
+  <button class="add-btn" onclick="addRef()">+ Agregar referencia</button>
+
+  <div class="form-section">Orden de Secciones</div>
+  <p style="font-size:9px;color:var(--text-muted);margin-bottom:4px;">Arrastra para reordenar las secciones en el CV</p>
+  <div id="section-order-container"></div>
+
+  <button class="btn-primary" onclick="guardarProgreso()">💾 Guardar Progreso</button>
+  <div class="btn-row">
+    <button class="btn-outline" onclick="exportarPDF()">📄 PDF</button>
+    <button class="btn-outline" onclick="exportarPNG()">🖼 PNG</button>
+    <button class="btn-outline" onclick="window.print()">🖨 Imprimir</button>
+  </div>
+</div>
+
+<div class="preview-panel">
+  <div class="cv-page t-classic" id="cv" data-palette="blue" data-aside="solid">
+    <div class="cv-left">
+      <div class="avatar" id="avatar"><span id="avatarText">SU</span></div>
+      <div><h2>Contacto</h2>
+        <div class="contact-item" id="preview-ciudad"></div>
+        <div class="contact-item" id="preview-telefono"></div>
+        <div class="contact-item" id="preview-email"></div>
+      </div>
+      <div id="preview-left-sections"></div>
+    </div>
+    <div class="cv-right">
+      <div><div class="name" id="preview-nombre"></div><div class="title" id="preview-titulo"></div><span class="exp-badge" id="preview-exp"></span></div>
+      <div id="preview-right-sections"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN BAR -->
+<div class="fullscreen-bar">
+  <button onclick="salirFullscreen()">✕ Salir</button>
+  <button onclick="exportarPDF()">📄 PDF</button>
+  <button onclick="window.print()">🖨 Imprimir</button>
+</div>
+
+<!-- ATS OVERLAY -->
+<div class="ats-overlay" id="atsOverlay">
+  <div class="ats-modal">
+    <h2>Análisis ATS</h2>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Compatibilidad con sistemas de seguimiento de candidatos</p>
+    <div class="ats-score" id="atsScore">0<small>/100</small></div>
+    <div id="atsResults"></div>
+    <button class="ats-close" onclick="cerrarATS()">Cerrar</button>
+  </div>
+</div>
+
+<!-- ENTREVISTA OVERLAY -->
+<div class="ats-overlay" id="entrevistaOverlay">
+  <div class="ats-modal">
+    <h2>🧑‍💼 Modo Entrevista</h2>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">Preguntas frecuentes con respuestas sugeridas según tu CV</p>
+    <div id="entrevistaResults"></div>
+    <button class="ats-close" onclick="cerrarEntrevista()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+let fotoData = null;
+let sortables = [];
+
+// --- VERSION MANAGEMENT ---
+let versions = [];
+let currentVersion = 0;
+
+function initVersions() {
+  const stored = localStorage.getItem('cv_versions');
+  if (stored) {
+    try { versions = JSON.parse(stored); } catch(e) {}
+  }
+  if (!versions || !versions.length) {
+    versions = [{ name: 'Principal', data: getDefaultData() }];
+  }
+  const savedIdx = parseInt(localStorage.getItem('cv_current_version') || '0');
+  currentVersion = Math.min(savedIdx, versions.length - 1);
+  renderVersionTabs();
+  loadVersion(currentVersion);
+  guardarProgreso();
+}
+
+function renderVersionTabs() {
+  const c = document.getElementById('versionTabs');
+  let h = '';
+  versions.forEach((v,i) => {
+    h += '<button class="vt'+(i===currentVersion?' active':'')+'" onclick="switchVersion('+i+')">'+v.name;
+    if (versions.length > 1) h += '<span class="vt-del" onclick="event.stopPropagation();deleteVersion('+i+')">✕</span>';
+    h += '</button>';
+  });
+  if (versions.length < 3) h += '<button class="vt-add" onclick="addVersion()">+</button>';
+  c.innerHTML = h;
+}
+
+function addVersion() {
+  if (versions.length >= 3) return;
+  versions.push({ name: 'CV '+(versions.length+1), data: getDefaultData() });
+  currentVersion = versions.length-1;
+  saveVersions();
+  renderVersionTabs();
+  loadVersion(currentVersion);
+}
+
+function deleteVersion(i) {
+  if (versions.length <= 1) return;
+  saveCurrentVersion();
+  versions.splice(i, 1);
+  if (currentVersion >= versions.length) currentVersion = versions.length-1;
+  saveVersions();
+  renderVersionTabs();
+  loadVersion(currentVersion);
+}
+
+function switchVersion(i) {
+  saveCurrentVersion();
+  currentVersion = i;
+  renderVersionTabs();
+  loadVersion(i);
+}
+
+function saveCurrentVersion() {
+  versions[currentVersion].data = recolectarDatos();
+  saveVersions();
+}
+
+function saveVersions() {
+  localStorage.setItem('cv_versions', JSON.stringify(versions));
+  localStorage.setItem('cv_current_version', currentVersion.toString());
+}
+
+function loadVersion(i) {
+  const d = versions[i].data;
+  cargarDatos(d);
+}
+
+// --- AUTO SAVE PROGRESO ---
+function guardarProgreso() {
+  saveCurrentVersion();
+  const ind = document.getElementById('saveIndicator');
+  ind.textContent = '💾 Guardado'; ind.className = 'save-indicator saved';
+  setTimeout(() => { ind.textContent = '💾'; ind.className = 'save-indicator'; }, 3000);
+}
+
+function getDefaultData() {
+  return {
+    nombre:'Nombre', apellido:'Apellido',
+    titulo:'Profesional en Desarrollo de Software',
+    exp:'0', ciudad:'Ciudad, Pais', telefono:'+00 000 000 0000', email:'email@ejemplo.com',
+    perfil:'Profesional con formacion en analisis, diseno y desarrollo de software. Experiencia en programacion orientada a objetos, maquetacion web y gestion de bases de datos. Apasionado por crear soluciones tecnologicas eficientes y con gran capacidad de trabajo en equipo.',
+    extra:'Proyecto formativo destacado en el area de desarrollo de software.',
+    foto:null, template:'t-classic', palette:'blue', aside:'solid',
+    idiomas:[{nombre:'Espanol', nivel:'Nativo'},{nombre:'Ingles', nivel:'Intermedio'}],
+    aptitudes:['Programacion Orientada a Objetos','HTML / CSS','JavaScript','Bases de Datos SQL','Trabajo en Equipo','Resolucion de Problemas'],
+    jobs:[{puesto:'Desarrollador de Software', empresa:'Empresa', inicio:'2025', fin:'Presente', logros:'Desarrollo de aplicaciones web con tecnologias modernas.\nImplementacion de interfaces responsivas con HTML, CSS y JavaScript.'}],
+    edu:[{titulo:'Tecnologo en Desarrollo de Software', institucion:'Institucion Educativa', fecha:'2024 - 2026', horas:'3,000 horas'}],
+    refs:[],
+    sinExp: false,
+    sectionOrder: ['idiomas','aptitudes','refs','historial','formacion']
+  };
+}
+
+let autoSaveTimer = null;
+function onCambio() {
+  generarCV();
+  clearTimeout(autoSaveTimer);
+  const ind = document.getElementById('saveIndicator');
+  ind.textContent = '⏳ Guardando...'; ind.className = 'save-indicator saving';
+  autoSaveTimer = setTimeout(() => guardarProgreso(), 2000);
+}
+
+// --- INIT FORM FROM DATA ---
+function initForm() {
+  if (!loadFromHash()) {
+    initVersions();
+  }
+  initSortable();
+  generarCV();
+}
+
+// --- SORTABLE ---
+function initSortable() {
+  sortables.forEach(s => s.destroy());
+  sortables = [];
+  ['idiomas-container','aptitudes-container','jobs-container','edu-container','refs-container'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) sortables.push(new Sortable(el, {
+      handle: '.drag-handle', animation: 150,
+      ghostClass: 'sortable-ghost', chosenClass: 'sortable-chosen',
+      onEnd: () => generarCV()
+    }));
+  });
+}
+
+// --- IDIOMAS ---
+function addIdioma(nombre, nivel) {
+  const c = document.getElementById('idiomas-container');
+  const div = document.createElement('div'); div.className = 'array-item';
+  div.innerHTML = '<span class="drag-handle">⠿</span><button class="remove-btn" onclick="removeItem(this);generarCV()">-</button><div class="form-row"><div class="form-group"><label>Idioma</label><input class="idioma-nombre" value="'+(nombre||'')+'" oninput="generarCV()"></div><div class="form-group"><label>Nivel</label><select class="idioma-nivel" onchange="generarCV()"><option>Nativo</option><option>Avanzado</option><option selected>Intermedio</option><option>Básico</option></select></div></div>';
+  if (nivel) { const s = div.querySelector('.idioma-nivel'); if (s) s.value = nivel; }
+  c.appendChild(div);
+}
+
+// --- APTITUDES ---
+function addAptitud(val) {
+  const c = document.getElementById('aptitudes-container');
+  const div = document.createElement('div'); div.className = 'array-item';
+  div.innerHTML = '<span class="drag-handle">⠿</span><button class="remove-btn" onclick="removeItem(this);generarCV()">-</button><input class="aptitud-val" value="'+(val||'')+'" style="width:100%;padding:4px 6px;border:1px solid var(--border-color);border-radius:3px;font-size:11px;background:var(--bg-form-input);color:var(--text-primary);font-family:Inter,sans-serif;" oninput="generarCV()">';
+  c.appendChild(div);
+}
+
+// --- JOBS ---
+function addJob(puesto, empresa, inicio, fin, logros) {
+  const c = document.getElementById('jobs-container');
+  const div = document.createElement('div'); div.className = 'array-item';
+  div.innerHTML = '<span class="drag-handle">⠿</span><button class="remove-btn" onclick="removeItem(this);generarCV()">-</button><div class="form-group"><label>Puesto</label><input class="job-puesto" value="'+(puesto||'')+'" oninput="generarCV()"></div><div class="form-group"><label>Empresa</label><input class="job-empresa" value="'+(empresa||'')+'" oninput="generarCV()"></div><div class="form-row"><div class="form-group"><label>Inicio</label><input class="job-inicio" value="'+(inicio||'')+'" oninput="generarCV()"></div><div class="form-group"><label>Fin</label><input class="job-fin" value="'+(fin||'')+'" oninput="generarCV()"></div></div><div class="form-group"><label>Logros <button class="suggest-btn" onclick="sugerirLogros(this)">✨ Mejorar</button></label><textarea class="job-logros" rows="2" oninput="generarCV()">'+(logros||'')+'</textarea></div>';
+  c.appendChild(div);
+}
+
+// --- EDUCATION ---
+function addEdu(titulo, institucion, fecha, horas) {
+  const c = document.getElementById('edu-container');
+  const div = document.createElement('div'); div.className = 'array-item';
+  div.innerHTML = '<span class="drag-handle">⠿</span><button class="remove-btn" onclick="removeItem(this);generarCV()">-</button><div class="form-group"><label>Título</label><input class="edu-titulo" value="'+(titulo||'')+'" oninput="generarCV()"></div><div class="form-group"><label>Institución</label><input class="edu-institucion" value="'+(institucion||'')+'" oninput="generarCV()"></div><div class="form-row"><div class="form-group"><label>Año</label><input class="edu-fecha" value="'+(fecha||'')+'" oninput="generarCV()"></div><div class="form-group"><label>Horas</label><input class="edu-horas" value="'+(horas||'')+'" oninput="generarCV()"></div></div>';
+  c.appendChild(div);
+}
+
+// --- REFERENCIAS ---
+function addRef(nombre, tipo, cargo, empresa, telefono) {
+  const c = document.getElementById('refs-container');
+  const div = document.createElement('div'); div.className = 'array-item';
+  div.innerHTML = '<span class="drag-handle">⠿</span><button class="remove-btn" onclick="removeItem(this);generarCV()">-</button><div class="form-row"><div class="form-group"><label>Nombre</label><input class="ref-nombre" value="'+(nombre||'')+'" oninput="generarCV()"></div><div class="form-group"><label>Tipo</label><select class="ref-tipo" onchange="generarCV()"><option value="laboral">Laboral</option><option value="familiar">Familiar</option></select></div></div><div class="form-row"><div class="form-group"><label>Cargo</label><input class="ref-cargo" value="'+(cargo||'')+'" oninput="generarCV()"></div><div class="form-group"><label>Empresa</label><input class="ref-empresa" value="'+(empresa||'')+'" oninput="generarCV()"></div></div><div class="form-group"><label>Teléfono</label><input class="ref-telefono" value="'+(telefono||'')+'" oninput="generarCV()"></div>';
+  if (tipo) { const s = div.querySelector('.ref-tipo'); if (s) s.value = tipo; }
+  c.appendChild(div);
+}
+
+function removeItem(btn) {
+  const item = btn.closest('.array-item');
+  if (item.parentElement.children.length > 1) item.remove();
+  generarCV();
+}
+
+// --- SECTION ORDER ---
+function getSectionOrder() {
+  return window.__sectionOrder || ['idiomas','aptitudes','refs','historial','formacion'];
+}
+function renderSectionOrder() {
+  const c = document.getElementById('section-order-container');
+  c.innerHTML = '';
+  const labels = { idiomas:'Idiomas', aptitudes:'Aptitudes', refs:'Referencias', historial:'Historial Laboral', formacion:'Formación' };
+  const order = getSectionOrder();
+  order.forEach(id => {
+    const div = document.createElement('div'); div.className = 'array-item order-item'; div.setAttribute('data-section', id);
+    div.innerHTML = '<span class="drag-handle">⠿</span> '+labels[id]||id;
+    c.appendChild(div);
+  });
+  if (window.sectionSortable) window.sectionSortable.destroy();
+  window.sectionSortable = new Sortable(c, {
+    handle: '.drag-handle', animation: 150,
+    ghostClass: 'sortable-ghost', chosenClass: 'sortable-chosen',
+    onEnd: () => {
+      const newOrder = [];
+      c.querySelectorAll('.order-item').forEach(item => newOrder.push(item.getAttribute('data-section')));
+      window.__sectionOrder = newOrder;
+      generarCV();
+    }
+  });
+}
+
+// --- PHOTO ---
+function subirFoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    fotoData = ev.target.result;
+    document.getElementById('photoPreview').innerHTML = '<img src="'+fotoData+'">';
+    const av = document.querySelector('.cv-left .avatar');
+    if (av) { av.style.backgroundImage = 'url('+fotoData+')'; av.innerHTML = ''; }
+  };
+  reader.readAsDataURL(file);
+}
+function quitarFoto() {
+  fotoData = null;
+  document.getElementById('photoPreview').innerHTML = '<span style="font-size:16px;display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted)">📷</span>';
+  const av = document.querySelector('.cv-left .avatar');
+  if (av) {
+    av.style.backgroundImage = '';
+    const iniciales = (getVal('f_nombre')[0]||'') + (getVal('f_apellido')[0]||'');
+    av.innerHTML = '<span id="avatarText">'+(iniciales||'?')+'</span>';
+  }
+}
+
+// --- AI SUGGEST ---
+function sugerirLogros(btn) {
+  const ta = btn.closest('.form-group').querySelector('.job-logros');
+  const lines = ta.value.split('\n').filter(l => l.trim());
+  ta.value = lines.map(l => mejorarFrase(l.trim())).join('\n');
+  generarCV();
+}
+function mejorarFrase(frase) {
+  if (!frase) return '';
+  const swap = {
+    'hice':'Desarrollé e implementé','hizo':'Desarrolló e implementó','realicé':'Ejecuté y coordiné','realizó':'Ejecutó y coordinó',
+    'desarrollé':'Diseñé e implementé','desarrolló':'Diseñó e implementó','creé':'Construí y desplegué','creó':'Construyó y desplegó',
+    'participé':'Colaboré activamente en','participó':'Colaboró activamente en','usé':'Implementé con','usó':'Implementó con'
+  };
+  let f = frase.charAt(0).toLowerCase() + frase.slice(1);
+  for (const [k,v] of Object.entries(swap)) {
+    if (new RegExp('\\b'+k+'\\b','i').test(f)) { f = f.replace(new RegExp('\\b'+k+'\\b','i'), v); break; }
+  }
+  f = f.charAt(0).toUpperCase() + f.slice(1);
+  if (!/\d+%/.test(f) && !/redujo/.test(f) && !/mejoró/.test(f) && !/incrementó/.test(f)) {
+    const endings = [', logrando una mejora del 30% en eficiencia',', reduciendo tiempos en un 25%',', optimizando costos en un 20%',', incrementando productividad en un 35%'];
+    if (f.length > 15) f += endings[Math.floor(Math.random()*endings.length)];
+  }
+  if (!f.endsWith('.')) f += '.';
+  return f;
+}
+
+// --- CV DARK MODE ---
+function toggleDarkCV() {
+  document.getElementById('cv').classList.toggle('cv-dark');
+  const btn = document.getElementById('darkCvBtn');
+  btn.textContent = document.getElementById('cv').classList.contains('cv-dark') ? '🌖' : '🌓';
+}
+function exportarPNG() {
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = '⏳ PNG...'; btn.disabled = true;
+  const cv = document.getElementById('cv');
+  const origH = cv.style.height; const origO = cv.style.overflow;
+  cv.style.height = '297mm'; cv.style.overflow = 'hidden';
+  cv.classList.add('cv-exporting');
+  html2canvas(cv, { scale: 3, useCORS: true, backgroundColor: cv.classList.contains('cv-dark') ? '#0f172a' : '#fff' }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'Hoja_de_Vida.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    cv.style.height = origH; cv.style.overflow = origO;
+    cv.classList.remove('cv-exporting');
+    btn.textContent = orig; btn.disabled = false;
+  }).catch(() => { cv.style.height = origH; cv.style.overflow = origO; cv.classList.remove('cv-exporting'); btn.textContent = orig; btn.disabled = false; alert('Error al generar PNG.'); });
+}
+
+// --- FULLSCREEN ---
+function toggleFullscreen() {
+  document.body.classList.toggle('fullscreen');
+  if (!document.body.classList.contains('fullscreen')) {
+    document.querySelector('.fullscreen-bar').style.display = 'none';
+  }
+}
+function salirFullscreen() {
+  document.body.classList.remove('fullscreen');
+}
+
+// --- SIN EXPERIENCIA ---
+function toggleSinExp() {
+  const active = document.getElementById('sinExpCheck').checked;
+  document.getElementById('cv').classList.toggle('sin-exp', active);
+  generarCV();
+}
+
+// --- TEMPLATE, PALETTE & ASIDE ---
+function cambiarTemplate() {
+  document.getElementById('cv').className = 'cv-page ' + document.getElementById('templateSelect').value;
+  generarCV();
+}
+function cambiarPalette() {
+  document.getElementById('cv').setAttribute('data-palette', document.getElementById('paletteSelect').value);
+  generarCV();
+}
+function cambiarAside() {
+  document.getElementById('cv').setAttribute('data-aside', document.getElementById('asideSelect').value);
+  generarCV();
+}
+function toggleDark() {
+  document.getElementById('formPanel').classList.toggle('dark');
+  document.querySelector('.top-bar button:last-child').textContent = document.getElementById('formPanel').classList.contains('dark') ? '☀️' : '🌙';
+}
+
+// --- SAVE/LOAD ---
+function guardarJSON() {
+  const blob = new Blob([JSON.stringify(recolectarDatos(),null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'datos-cv.json'; a.click();
+}
+function importarJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try { cargarDatos(JSON.parse(ev.target.result)); }
+    catch(ex) { alert('Error al importar: formato inválido'); }
+  };
+  reader.readAsText(file);
+}
+function recolectarDatos() {
+  const idiomas = []; document.querySelectorAll('#idiomas-container .array-item').forEach(item => {
+    idiomas.push({ nombre: item.querySelector('.idioma-nombre').value, nivel: item.querySelector('.idioma-nivel').value });
+  });
+  const aptitudes = []; document.querySelectorAll('#aptitudes-container .array-item').forEach(item => {
+    const v = item.querySelector('.aptitud-val').value;
+    if (v) aptitudes.push(v);
+  });
+  const jobs = []; document.querySelectorAll('#jobs-container .array-item').forEach(j => {
+    jobs.push({ puesto: j.querySelector('.job-puesto').value, empresa: j.querySelector('.job-empresa').value, inicio: j.querySelector('.job-inicio').value, fin: j.querySelector('.job-fin').value, logros: j.querySelector('.job-logros').value });
+  });
+  const edu = []; document.querySelectorAll('#edu-container .array-item').forEach(e => {
+    edu.push({ titulo: e.querySelector('.edu-titulo').value, institucion: e.querySelector('.edu-institucion').value, fecha: e.querySelector('.edu-fecha').value, horas: e.querySelector('.edu-horas').value });
+  });
+  const refs = []; document.querySelectorAll('#refs-container .array-item').forEach(r => {
+    refs.push({ nombre: r.querySelector('.ref-nombre').value, tipo: r.querySelector('.ref-tipo').value, cargo: r.querySelector('.ref-cargo').value, empresa: r.querySelector('.ref-empresa').value, telefono: r.querySelector('.ref-telefono').value });
+  });
+  const order = [];
+  document.querySelectorAll('#section-order-container .order-item').forEach(item => {
+    order.push(item.getAttribute('data-section'));
+  });
+  return {
+    nombre: getVal('f_nombre'), apellido: getVal('f_apellido'), titulo: getVal('f_titulo'),
+    exp: getVal('f_exp'), ciudad: getVal('f_ciudad'), telefono: getVal('f_telefono'), email: getVal('f_email'),
+    perfil: getVal('f_perfil'), extra: getVal('f_extra'), foto: fotoData,
+    template: document.getElementById('templateSelect').value,
+    palette: document.getElementById('paletteSelect').value,
+    aside: document.getElementById('asideSelect').value,
+    idiomas, aptitudes, jobs, edu, refs,
+    sinExp: document.getElementById('sinExpCheck').checked,
+    sectionOrder: order
+  };
+}
+function cargarDatos(d) {
+  if (d.nombre!==undefined) document.getElementById('f_nombre').value = d.nombre;
+  if (d.apellido!==undefined) document.getElementById('f_apellido').value = d.apellido;
+  if (d.titulo!==undefined) document.getElementById('f_titulo').value = d.titulo;
+  if (d.exp!==undefined) document.getElementById('f_exp').value = d.exp;
+  if (d.ciudad!==undefined) document.getElementById('f_ciudad').value = d.ciudad;
+  if (d.telefono!==undefined) document.getElementById('f_telefono').value = d.telefono;
+  if (d.email!==undefined) document.getElementById('f_email').value = d.email;
+  if (d.perfil!==undefined) document.getElementById('f_perfil').value = d.perfil;
+  if (d.extra!==undefined) document.getElementById('f_extra').value = d.extra;
+  if (d.foto) { fotoData = d.foto; document.getElementById('photoPreview').innerHTML = '<img src="'+d.foto+'">'; }
+  if (d.template) document.getElementById('templateSelect').value = d.template;
+  if (d.palette) document.getElementById('paletteSelect').value = d.palette;
+  if (d.aside) document.getElementById('asideSelect').value = d.aside;
+  if (d.sinExp !== undefined) {
+    document.getElementById('sinExpCheck').checked = d.sinExp;
+    document.getElementById('cv').classList.toggle('sin-exp', d.sinExp);
+  }
+
+  document.querySelectorAll('#idiomas-container, #aptitudes-container, #jobs-container, #edu-container, #refs-container').forEach(el => { while (el.firstChild) el.removeChild(el.firstChild); });
+  (d.idiomas||[]).forEach(i => addIdioma(i.nombre, i.nivel));
+  (d.aptitudes||[]).forEach(a => addAptitud(typeof a==='string'?a:a.nombre||a));
+  (d.jobs||[]).forEach(j => addJob(j.puesto, j.empresa, j.inicio, j.fin, j.logros));
+  (d.edu||[]).forEach(e => addEdu(e.titulo, e.institucion, e.fecha, e.horas));
+  (d.refs||[]).forEach(r => addRef(r.nombre, r.tipo||'laboral', r.cargo||r.parentesco||'', r.empresa||'', r.telefono));
+  if (d.sectionOrder && d.sectionOrder.length) { window.__sectionOrder = d.sectionOrder.slice(); }
+  renderSectionOrder();
+  initSortable();
+  cambiarTemplate();
+  cambiarPalette();
+  cambiarAside();
+  generarCV();
+}
+function getVal(id) { return document.getElementById(id).value; }
+
+// --- SPELL CHECK (tildes en español, ignora inglés) ---
+const ACENTOS = new Map([
+  ['aun','aún'],['tu','tú'],['el','él'],['mi','mí'],['si','sí'],['se','sé'],['te','té'],['de','dé'],
+  ['mas','más'],['solo','sólo'],
+  ['esta','está'],['este','esté'],['estas','estás'],['estos','estós'],
+  ['aquel','aquél'],['aquella','aquélla'],['aquello','aquéllo'],['aquellas','aquéllas'],['aquellos','aquéllos'],
+  ['como','cómo'],['cual','cuál'],['cuales','cuáles'],['cuando','cuándo'],
+  ['cuanto','cuánto'],['cuanta','cuánta'],['cuantos','cuántos'],['cuantas','cuántas'],
+  ['donde','dónde'],['adonde','adónde'],
+  ['que','qué'],['quien','quién'],['quienes','quiénes'],['porque','porqué'],
+  ['analisis','análisis'],
+  ['cientifico','científico'],['cientifica','científica'],['cientificos','científicos'],['cientificas','científicas'],
+  ['practico','práctico'],['practica','práctica'],['practicos','prácticos'],['practicas','prácticas'],
+  ['tecnico','técnico'],['tecnica','técnica'],['tecnicos','técnicos'],['tecnicas','técnicas'],
+  ['teoria','teoría'],['teorica','teórica'],['teorico','teórico'],['teoricas','teóricas'],['teoricos','teóricos'],
+  ['codigo','código'],['indice','índice'],['caracter','carácter'],['caracteres','caracteres'],
+  ['dia','día'],['dias','días'],['camara','cámara'],['camaras','cámaras'],
+  ['publico','público'],['publica','pública'],['publicos','públicos'],['publicas','públicas'],
+  ['ultimo','último'],['ultima','última'],['ultimos','últimos'],['ultimas','últimas'],
+  ['periodo','período'],['epoca','época'],['exito','éxito'],
+  ['telefono','teléfono'],['telefonos','teléfonos'],['video','vídeo'],['videos','vídeos'],
+  ['heroe','héroe'],['heroes','héroes'],['arbol','árbol'],['arboles','árboles'],['lapiz','lápiz'],['lapices','lápices'],
+  ['cancer','cáncer'],['facil','fácil'],['habil','hábil'],['util','útil'],['dificil','difícil'],
+  ['automatico','automático'],['automatica','automática'],['automaticos','automáticos'],['automaticas','automáticas'],
+  ['electrico','eléctrico'],['electrica','eléctrica'],['electricos','eléctricos'],['electricas','eléctricas'],
+  ['dinamico','dinámico'],['dinamica','dinámica'],['dinamicos','dinámicos'],['dinamicas','dinámicas'],
+  ['logico','lógico'],['logica','lógica'],['logicos','lógicos'],['logicas','lógicas'],
+  ['unico','único'],['unica','única'],['unicos','únicos'],['unicas','únicas'],
+  ['informacion','información'],['comunicacion','comunicación'],['organizacion','organización'],
+  ['aplicacion','aplicación'],['implementacion','implementación'],['gestion','gestión'],
+  ['situacion','situación'],['produccion','producción'],['capacitacion','capacitación'],
+  ['integracion','integración'],['investigacion','investigación'],['innovacion','innovación'],
+  ['colaboracion','colaboración'],['educacion','educación'],['tecnologia','tecnología'],
+  ['metodologia','metodología'],['evaluacion','evaluación'],['creacion','creación'],
+  ['solucion','solución'],['optimizacion','optimización'],['planificacion','planificación'],
+  ['distribucion','distribución'],['orientacion','orientación'],['transformacion','transformación'],
+  ['participacion','participación'],['formacion','formación'],['administracion','administración'],['operacion','operación']
+]);
+
+function revisarOrtografia(texto) {
+  if (!texto) return { html: '', problemas: 0 };
+  const tokens = texto.match(/[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]+|[^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]+/g) || [];
+  let problemas = 0;
+  let html = '';
+  for (const t of tokens) {
+    if (/^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]+$/.test(t) && t.length > 2) {
+      const lower = t.toLowerCase();
+      if (ACENTOS.has(lower) && t === lower) {
+        const corregido = ACENTOS.get(lower);
+        html += '<span class="spell-err" title="Falta tilde: '+corregido+'">'+t+'</span>';
+        problemas++;
+      } else {
+        html += t;
+      }
+    } else {
+      html += t;
+    }
+  }
+  return { html, problemas };
+}
+
+function revisarLongitud(texto) {
+  if (!texto) return { html: '', problemas: 0 };
+  const oraciones = texto.split(/[.!?]+/).filter(s => s.trim().length > 0);
+  let problemas = 0;
+  let html = '';
+  for (const s of oraciones) {
+    const palabras = s.trim().split(/\s+/).length;
+    if (palabras > 20) {
+      html += '<span class="long-sentence">'+s.trim()+'</span>. ';
+      problemas++;
+    } else {
+      html += s.trim()+'. ';
+    }
+  }
+  return { html: html.trim(), problemas };
+}
+
+// --- GENERATE CV ---
+function generarCV() {
+  const nombre = getVal('f_nombre')+' '+getVal('f_apellido');
+  const iniciales = (getVal('f_nombre')[0]||'')+(getVal('f_apellido')[0]||'');
+  document.getElementById('preview-nombre').innerHTML = getVal('f_nombre')+'&nbsp;'+getVal('f_apellido');
+  document.getElementById('preview-titulo').textContent = getVal('f_titulo');
+  if (document.getElementById('sinExpCheck').checked) {
+    document.getElementById('preview-exp').textContent = 'Sin experiencia laboral · En búsqueda de primera oportunidad';
+  } else {
+    document.getElementById('preview-exp').textContent = getVal('f_exp')+' año(s) de experiencia';
+  }
+  document.getElementById('preview-ciudad').textContent = ' '+getVal('f_ciudad');
+  document.getElementById('preview-telefono').textContent = ' '+getVal('f_telefono');
+  document.getElementById('preview-email').textContent = ' '+getVal('f_email');
+
+  const sinExp = document.getElementById('sinExpCheck').checked;
+  let perfilRaw = getVal('f_perfil');
+  if (sinExp) {
+    const extra = ' Busco mi primera oportunidad laboral para aplicar mis conocimientos, seguir aprendiendo y crecer profesionalmente en un entorno dinámico e innovador.';
+    if (!perfilRaw.includes('primera oportunidad')) perfilRaw += extra;
+  }
+  const perfilOrtho = revisarOrtografia(perfilRaw);
+  const perfilLong = revisarLongitud(perfilOrtho.html);
+  const perfilHTML = perfilLong.html;
+
+  const extraRaw = getVal('f_extra');
+  const extraOrtho = revisarOrtografia(extraRaw);
+  const extraLong = revisarLongitud(extraOrtho.html);
+  const extraHTML = extraLong.html;
+
+  const av = document.querySelector('.cv-left .avatar');
+  if (av) {
+    if (fotoData) { av.style.backgroundImage = 'url('+fotoData+')'; av.innerHTML = ''; }
+    else { av.style.backgroundImage = ''; av.innerHTML = '<span id="avatarText">'+(iniciales||'?')+'</span>'; }
+  }
+
+  // --- Build section HTML ---
+  let hIdiomas = '';
+  document.querySelectorAll('#idiomas-container .array-item').forEach(item => {
+    const nom = item.querySelector('.idioma-nombre').value;
+    if (nom) hIdiomas += '<div class="lang-item"><span>'+nom+'</span><span class="level">'+item.querySelector('.idioma-nivel').value+'</span></div>';
+  });
+
+  let hApt = '';
+  document.querySelectorAll('.aptitud-val').forEach(a => { if (a.value) hApt += '<span class="skill-tag">'+a.value+'</span>'; });
+
+  let hRefs = '';
+  document.querySelectorAll('#refs-container .array-item').forEach(r => {
+    const nom = r.querySelector('.ref-nombre').value;
+    const tipo = r.querySelector('.ref-tipo').value;
+    const cargo = r.querySelector('.ref-cargo').value;
+    const empresa = r.querySelector('.ref-empresa').value;
+    const tel = r.querySelector('.ref-telefono').value;
+    if (nom) {
+      let html = '<div style="font-size:7pt;margin-bottom:4px;"><strong>'+nom+'</strong>';
+      if (cargo) html += '<br><span style="opacity:0.7;">'+cargo+'</span>';
+      if (empresa) html += '<br><span style="opacity:0.7;font-size:6.5pt;">'+empresa+'</span>';
+      if (tipo) html += '<br><span style="opacity:0.5;font-size:6pt;">'+tipo.charAt(0).toUpperCase()+tipo.slice(1)+'</span>';
+      if (tel) html += '<br><span style="opacity:0.7;">📞 '+tel+'</span>';
+      html += '</div>';
+      hRefs += html;
+    }
+  });
+
+  let hJobs = '';
+  document.querySelectorAll('#jobs-container .array-item').forEach(j => {
+    const puesto = j.querySelector('.job-puesto').value||'Puesto';
+    const empresa = j.querySelector('.job-empresa').value||'Empresa';
+    const inicio = j.querySelector('.job-inicio').value||'';
+    const fin = j.querySelector('.job-fin').value||'';
+    const logros = j.querySelector('.job-logros').value||'';
+    const items = logros.split('\n').filter(l => l.trim());
+    let lis = '';
+    items.forEach(l => {
+      const lOrtho = revisarOrtografia(l.trim());
+      const lLong = revisarLongitud(lOrtho.html);
+      lis += '<li>'+lLong.html+'</li>';
+    });
+    hJobs += '<div class="job"><div class="job-header"><span class="job-title">'+puesto+'</span><span class="job-date">'+inicio+' - '+fin+'</span></div><div class="job-company">'+empresa+'</div><ul>'+lis+'</ul></div>';
+  });
+
+  let hEdu = '';
+  document.querySelectorAll('#edu-container .array-item').forEach(e => {
+    const titulo = e.querySelector('.edu-titulo').value||'Curso';
+    const inst = e.querySelector('.edu-institucion').value||'Institución';
+    const fecha = e.querySelector('.edu-fecha').value||'';
+    const horas = e.querySelector('.edu-horas').value||'';
+    hEdu += '<div class="edu-item"><strong>'+titulo+'</strong><br><span class="meta">'+inst+' &middot; '+fecha+(horas?' &middot; '+horas:'')+'</span></div>';
+  });
+
+  // --- Render left column sections ---
+  const order = getSectionOrder();
+  const leftKeys = order.filter(id => ['idiomas','aptitudes','refs'].includes(id));
+  const leftContent = { idiomas: hIdiomas, aptitudes: hApt, refs: hRefs };
+  const leftLabels = { idiomas:'Idiomas', aptitudes:'Aptitudes', refs:'Referencias' };
+  let leftHTML = '';
+  leftKeys.forEach(id => {
+    if (leftContent[id] && leftContent[id].trim()) {
+      leftHTML += '<div><h2>'+leftLabels[id]+'</h2>'+leftContent[id]+'</div>';
+    }
+  });
+  document.getElementById('preview-left-sections').innerHTML = leftHTML;
+
+  // --- Render right column sections ---
+  const rightKeys = order.filter(id => ['historial','formacion'].includes(id));
+  let rightHTML = '';
+
+  // Perfil Profesional (always first after name, hide if empty)
+  if (perfilHTML.trim()) {
+    rightHTML += '<div><h3 class="section-title">Perfil Profesional</h3><div class="profile-text">'+perfilHTML+'</div></div>';
+  }
+
+  // Render historial and formacion in sectionOrder
+  rightKeys.forEach(id => {
+    if (id === 'historial' && !sinExp && hJobs.trim()) {
+      rightHTML += '<div class="job-section"><h3 class="section-title">Historial Laboral</h3>'+hJobs+'</div>';
+    }
+    if (id === 'formacion' && hEdu.trim()) {
+      rightHTML += '<div><h3 class="section-title">Formación y Certificaciones</h3>'+hEdu+'</div>';
+    }
+  });
+
+  // Información Adicional (hide if empty)
+  if (extraHTML.trim()) {
+    rightHTML += '<div><h3 class="section-title">Información Adicional</h3><div class="extra-line">'+extraHTML+'</div></div>';
+  }
+
+  document.getElementById('preview-right-sections').innerHTML = rightHTML;
+
+  actualizarATS();
+}
+
+// --- ATS ANALYSIS ---
+const ATS_KEYWORDS = {
+  'Técnicas': ['Java','HTML','CSS','JavaScript','PHP','SQL','UML','POO','Python','Git','MySQL','Bootstrap','Laravel','Spring','API','JSON','XML','Linux','Windows','Office','Excel'],
+  'Blandas': ['Trabajo en Equipo','Comunicación','Liderazgo','Resolución de Problemas','Adaptabilidad','Creatividad','Organización','Responsabilidad','Proactividad','Colaboración','Análisis','Planificación'],
+  'Acción': ['Desarrollé','Implementé','Diseñé','Coordiné','Optimicé','Gestioné','Lideré','Creé','Organicé','Analicé','Ejecuté','Mejoré'],
+  'Industria': ['Software','Sistema','Base de Datos','Desarrollo Web','Aplicación','Agile','Scrum','Metodología','Framework','Backend','Frontend','Full Stack']
+};
+
+function abrirATS() {
+  document.getElementById('atsOverlay').classList.add('show');
+  actualizarATS(true);
+}
+function cerrarATS() {
+  document.getElementById('atsOverlay').classList.remove('show');
+}
+function actualizarATS(force) {
+  const texto = [getVal('f_perfil'),getVal('f_extra')].join(' ').toLowerCase();
+  // Add job logros
+  document.querySelectorAll('#jobs-container .job-logros').forEach(ta => { if (ta.value) texto += ' '+ta.value.toLowerCase(); });
+  // Add aptitudes
+  document.querySelectorAll('.aptitud-val').forEach(a => { if (a.value) texto += ' '+a.value.toLowerCase(); });
+
+  if (!force && !document.getElementById('atsOverlay').classList.contains('show')) {
+    const total = Object.values(ATS_KEYWORDS).flat().length;
+    const found = Object.values(ATS_KEYWORDS).flat().filter(kw => texto.includes(kw.toLowerCase())).length;
+    document.getElementById('atsBtn').textContent = '📊'+Math.round(found/total*100)+'%';
+    return;
+  }
+
+  let total = 0, foundTotal = 0;
+  let html = '';
+  for (const [cat, kws] of Object.entries(ATS_KEYWORDS)) {
+    let h = '<div class="ats-cat"><h3>'+cat+'</h3>';
+    let fcount = 0;
+    kws.forEach(kw => {
+      const found = texto.includes(kw.toLowerCase());
+      if (found) fcount++;
+      h += '<span class="kw '+(found?'found':'missing')+'">'+kw+'</span>';
+    });
+    h += '<br><small style="font-size:10px;color:var(--text-muted)">'+fcount+'/'+kws.length+' encontradas</small></div>';
+    html += h;
+    total += kws.length;
+    foundTotal += fcount;
+  }
+  const score = Math.round((foundTotal/total)*100);
+  document.getElementById('atsScore').innerHTML = score+'<small>/100</small>';
+  document.getElementById('atsResults').innerHTML = html;
+  document.getElementById('atsBtn').textContent = '📊'+score+'%';
+}
+
+// --- ENTREVISTA ---
+function abrirEntrevista() {
+  document.getElementById('entrevistaOverlay').classList.add('show');
+  const perfil = getVal('f_perfil');
+  const logros = []; document.querySelectorAll('#jobs-container .job-logros').forEach(ta => { if (ta.value) logros.push(ta.value); });
+  const apts = []; document.querySelectorAll('.aptitud-val').forEach(a => { if (a.value) apts.push(a.value); });
+  const exp = getVal('f_exp');
+  const titulo = getVal('f_titulo');
+
+  const preguntas = [
+    {
+      q: 'Cuéntame sobre ti',
+      r: perfil || 'Soy ' + getVal('f_nombre') + ' ' + getVal('f_apellido') + ', ' + titulo.toLowerCase() + ' con ' + exp + ' año(s) de experiencia.'
+    },
+    {
+      q: '¿Cuál es tu mayor fortaleza?',
+      r: apts.length > 0 ? 'Destaco en: ' + apts.slice(0,3).join(', ') + '.' : 'Soy una persona comprometida y con capacidad de aprendizaje rápido.'
+    },
+    {
+      q: '¿Por qué deberíamos contratarte?',
+      r: 'Porque combino ' + (apts.slice(0,2).join(' y ') || 'conocimientos técnicos') + ', con ' + exp + ' año(s) de experiencia práctica y una actitud proactiva orientada a resultados.'
+    },
+    {
+      q: 'Cuéntame de un logro profesional',
+      r: logros.length > 0 ? logros[0].split('\n')[0] : 'He desarrollado proyectos académicos aplicando metodologías ágiles y trabajo en equipo.'
+    },
+    {
+      q: '¿Dónde te ves en 5 años?',
+      r: 'Me visualizo como un profesional consolidado en ' + (titulo.includes('Desarrollo') || titulo.includes('Sistemas') ? 'el área de tecnología' : 'mi campo profesional') + ', liderando proyectos y aportando soluciones innovadoras.'
+    },
+    {
+      q: '¿Cómo manejas el trabajo bajo presión?',
+      r: 'Priorizo tareas, mantengo la comunicación constante con el equipo y me enfoco en objetivos claros. Mi experiencia me ha enseñado a mantener la calma y ser resolutivo.'
+    }
+  ];
+
+  let html = '';
+  preguntas.forEach(p => {
+    html += '<div style="margin-bottom:12px;padding:10px;background:var(--array-bg);border-radius:6px;"><strong style="font-size:12px;color:var(--heading-color);display:block;margin-bottom:4px;">❓ '+p.q+'</strong><div style="font-size:11px;color:var(--text-secondary);line-height:1.5;">💡 '+p.r+'</div></div>';
+  });
+  document.getElementById('entrevistaResults').innerHTML = html;
+}
+function cerrarEntrevista() {
+  document.getElementById('entrevistaOverlay').classList.remove('show');
+}
+
+// --- COMPARTIR URL ---
+function compartirURL() {
+  saveCurrentVersion();
+  const data = versions[currentVersion].data;
+  const json = JSON.stringify(data);
+  const encoded = btoa(unescape(encodeURIComponent(json)));
+  const url = location.href.split('#')[0] + '#' + encoded;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => alert('✅ Enlace copiado al portapapeles'));
+  } else {
+    prompt('📋 Copia este enlace:', url);
+  }
+}
+
+// Cargar desde URL hash al iniciar
+function loadFromHash() {
+  if (location.hash.length > 1) {
+    try {
+      const json = decodeURIComponent(escape(atob(location.hash.slice(1))));
+      const data = JSON.parse(json);
+      versions = [{ name: 'Compartido', data }];
+      currentVersion = 0;
+      renderVersionTabs();
+      loadVersion(0);
+      return true;
+    } catch(e) { return false; }
+  }
+  return false;
+}
+
+// --- EXPORT PDF ---
+function exportarPDF() {
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = '⏳ PDF...'; btn.disabled = true;
+  const cv = document.getElementById('cv');
+  const origH = cv.style.height; const origO = cv.style.overflow;
+  cv.style.height = '297mm'; cv.style.overflow = 'hidden';
+  cv.classList.add('cv-exporting');
+  html2pdf().set({
+    margin:[0,0,0,0], filename:'Hoja_de_Vida.pdf',
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,letterRendering:true},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:'avoid-all'}
+  }).from(cv).save().then(() => {
+    cv.style.height = origH; cv.style.overflow = origO;
+    cv.classList.remove('cv-exporting'); btn.textContent=orig; btn.disabled=false;
+  }).catch(() => {
+    cv.style.height = origH; cv.style.overflow = origO;
+    cv.classList.remove('cv-exporting'); btn.textContent=orig; btn.disabled=false; alert('Error al generar PDF.');
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initForm);
+</script>
+</body>
+</html>
